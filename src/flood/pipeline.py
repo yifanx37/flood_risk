@@ -10,7 +10,16 @@ import argparse
 import subprocess
 import sys
 
-STEPS = ["ingest", "diagnostics", "train", "score", "explain", "ae", "deck"]
+STEP_MODULES = {
+    "ingest": "flood.data.ingest",
+    "diagnostics": "flood.modeling.diagnostics",
+    "train": "flood.modeling.train",
+    "score": "flood.modeling.score",
+    "explain": "flood.modeling.explain",
+    "ae": "flood.reporting.ae",
+    "deck": "flood.reporting.deck",
+}
+STEPS = list(STEP_MODULES)
 
 
 def main() -> None:
@@ -23,7 +32,7 @@ def main() -> None:
     extra = ["--config", a.config] if a.config else []
     for step in steps:
         print(f"\n=== {step} ===", flush=True)
-        r = subprocess.run([sys.executable, "-m", f"flood.{step}", *extra])
+        r = subprocess.run([sys.executable, "-m", STEP_MODULES[step], *extra])
         if r.returncode != 0:
             sys.exit(f"step '{step}' failed; fix and rerun with --from {step}")
 

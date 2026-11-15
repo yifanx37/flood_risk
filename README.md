@@ -22,12 +22,12 @@ In VS Code, open the folder and pick the interpreter in `.venv`. `.vscode/launch
 ## Run
 
 ```bash
-python -m flood.download --states NC SC   # try a couple of states first (~15 min)
-python -m flood.download                  # all states (config.yaml: states: all), several hours
+python -m flood.data.download --states NC SC   # try a couple of states first (~15 min)
+python -m flood.data.download                  # all states (config.yaml: states: all), several hours
 python -m flood.pipeline                  # ingest -> diagnostics -> train -> score -> explain -> ae -> deck
 ```
 
-Or run the steps one at a time: `python -m flood.ingest`, `flood.diagnostics`, `flood.train`, `flood.score`, `flood.explain`, `flood.ae`, `flood.deck`. Each one takes `--config` and `--help`.
+The code is grouped into `flood.data` (download, ingest, database), `flood.modeling` (features, diagnostics, train, score, explain), and `flood.reporting` (A/E, charts, deck). To run a step individually, use `python -m flood.data.ingest`, `python -m flood.modeling.diagnostics`, `python -m flood.modeling.train`, `python -m flood.modeling.score`, `python -m flood.modeling.explain`, `python -m flood.reporting.ae`, or `python -m flood.reporting.deck`; each accepts `--config` and `--help`. Existing `python -m flood.<step>` commands and imports remain supported as compatibility aliases.
 
 The downloader is **resumable**. Each dataset × state × year is its own folder, and each 10,000-row page is its own file. If a run is interrupted, rerun the same command and finished pages and partitions are skipped. A partition is marked done (`_SUCCESS`) only when its row count matches what the API reports.
 
@@ -47,7 +47,7 @@ FEMA's bulk-file URLs return 403 to scripted clients, so the code pages through 
 | `tract_year`, `global_history`, `county_history`, `tract_history` | tract/county × year | Prior-year history, **strictly before** the exposure year |
 | `model_cells` | state × tract × zone × occupancy × construction era × coverage band × year | **PD table**: policy-years, EAD-years, claims, paid, exposure-weighted feature means, split |
 | `claims_lgd` | one paid claim | **LGD table**: same features, `lgd = paid / EAD` capped at 1 |
-| `cell_scores`, `claim_scores` | | Written by `flood.score` |
+| `cell_scores`, `claim_scores` | | Written by `flood.modeling.score` |
 | `fs_*` | | FloodSmart workbooks loaded as-is, for reconciliation |
 
 Set `features.cell_geo: county` for coarser cells, roughly 10× fewer rows.
@@ -74,7 +74,7 @@ Set `features.cell_geo: county` for coarser cells, roughly 10× fewer rows.
    | Without history (default) | 9.0 → 5.3 → 9.2 (stable) | **0.121** |
 
    If you turn history on, it's built as **relativities** (place prior rate ÷ portfolio prior rate over the same window), never as levels or counts that grow over time. `test_no_time_leak_out_of_time_level` guards that path on synthetic data.
-5. **Drift check** (`flood.diagnostics`, also run inside `flood.train`): flags a feature that either trends with the calendar year inside the training window (Spearman ≥ 0.8 and a shift of at least 0.25 SD) or **shifts after the training window** by at least 0.25 SD. Results go to `models/metrics.json` and `outputs/feature_drift.csv`. On Delaware it flags basement/crawlspace, tenure, rental and coverage-to-value. Those are mostly changes in mix and coding around the October 2021 Risk Rating 2.0 switch. Review each flag, and drop features that shouldn't be carrying time.
+5. **Drift check** (`flood.modeling.diagnostics`, also run inside `flood.modeling.train`): flags a feature that either trends with the calendar year inside the training window (Spearman ≥ 0.8 and a shift of at least 0.25 SD) or **shifts after the training window** by at least 0.25 SD. Results go to `models/metrics.json` and `outputs/feature_drift.csv`. On Delaware it flags basement/crawlspace, tenure, rental and coverage-to-value. Those are mostly changes in mix and coding around the October 2021 Risk Rating 2.0 switch. Review each flag, and drop features that shouldn't be carrying time.
 
 ### Calibration is off by default
 
@@ -93,7 +93,7 @@ Flood losses are dominated by a few events. A single-year A/E far from 1 is expe
 
 ## Known simplifications
 
-- Claims are matched to cells on rated attributes. A claim whose attributes don't match any policy cell is still counted as actual loss, with zero expected. `flood.ingest` logs what share of paid loss that is.
+- Claims are matched to cells on rated attributes. A claim whose attributes don't match any policy cell is still counted as actual loss, with zero expected. `flood.data.ingest` logs what share of paid loss that is.
 - Exposure counts each policy record once. Condo association policies (one record covering many units) are flagged by `condo_assoc`, not expanded.
 - The building deductible isn't used: the code-to-amount mapping isn't documented in the dataset.
 - Random forests can't extrapolate beyond the range of feature values and loss rates seen in training.

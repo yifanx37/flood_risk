@@ -1,16 +1,16 @@
 {
   "version": "0.2.0",
   "configurations": [
-    {"name": "1 download (NC, SC test)", "type": "debugpy", "request": "launch", "module": "flood.download",
+    {"name": "1 download (NC, SC test)", "type": "debugpy", "request": "launch", "module": "flood.data.download",
      "args": ["--states", "NC", "SC"], "cwd": "${workspaceFolder}"},
-    {"name": "1 download (all states)", "type": "debugpy", "request": "launch", "module": "flood.download",
+    {"name": "1 download (all states)", "type": "debugpy", "request": "launch", "module": "flood.data.download",
      "cwd": "${workspaceFolder}"},
-    {"name": "2 ingest", "type": "debugpy", "request": "launch", "module": "flood.ingest", "cwd": "${workspaceFolder}"},
-    {"name": "3 train", "type": "debugpy", "request": "launch", "module": "flood.train", "cwd": "${workspaceFolder}"},
-    {"name": "4 score", "type": "debugpy", "request": "launch", "module": "flood.score", "cwd": "${workspaceFolder}"},
-    {"name": "5 explain (SHAP)", "type": "debugpy", "request": "launch", "module": "flood.explain", "cwd": "${workspaceFolder}"},
-    {"name": "6 ae", "type": "debugpy", "request": "launch", "module": "flood.ae", "cwd": "${workspaceFolder}"},
-    {"name": "7 deck", "type": "debugpy", "request": "launch", "module": "flood.deck", "cwd": "${workspaceFolder}"},
+    {"name": "2 ingest", "type": "debugpy", "request": "launch", "module": "flood.data.ingest", "cwd": "${workspaceFolder}"},
+    {"name": "3 train", "type": "debugpy", "request": "launch", "module": "flood.modeling.train", "cwd": "${workspaceFolder}"},
+    {"name": "4 score", "type": "debugpy", "request": "launch", "module": "flood.modeling.score", "cwd": "${workspaceFolder}"},
+    {"name": "5 explain (SHAP)", "type": "debugpy", "request": "launch", "module": "flood.modeling.explain", "cwd": "${workspaceFolder}"},
+    {"name": "6 ae", "type": "debugpy", "request": "launch", "module": "flood.reporting.ae", "cwd": "${workspaceFolder}"},
+    {"name": "7 deck", "type": "debugpy", "request": "launch", "module": "flood.reporting.deck", "cwd": "${workspaceFolder}"},
     {"name": "all after download", "type": "debugpy", "request": "launch", "module": "flood.pipeline", "cwd": "${workspaceFolder}"}
   ]
 }

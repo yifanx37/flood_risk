@@ -1,6 +1,6 @@
 -- ===========================================================================
 -- 01 Staging: typed, cleaned views over the raw parquet pages.
--- Placeholders filled by flood.ingest: {raw}
+-- Placeholders filled by flood.data.ingest: {raw}
 -- Views (not tables) so 75M policy rows are never copied; DuckDB streams them.
 -- ===========================================================================
 

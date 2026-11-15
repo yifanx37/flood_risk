@@ -22,9 +22,15 @@ def run(module: str, root, *args):
 @pytest.fixture(scope="module")
 def built(synthetic_project):
     root = synthetic_project
-    for m in ("ingest", "train", "score", "explain", "ae", "deck"):
-        run(m, root)
+    run("pipeline", root)
     return root
+
+
+@pytest.mark.parametrize(
+    "module", ("download", "ingest", "diagnostics", "train", "score", "explain", "ae", "deck")
+)
+def test_legacy_module_entrypoints(module):
+    run(module, REPO_ROOT, "--help")
 
 
 def test_exposure_is_split_by_days_in_force(built):
