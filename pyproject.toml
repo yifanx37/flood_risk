@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flood-risk"
+version = "0.1.0"
+description = "NFIP flood loss model: OpenFEMA -> DuckDB -> batched random forests (PD x LGD x EAD), SHAP, A/E deck"
+requires-python = ">=3.10"
+dependencies = [
+    "duckdb>=1.1",
+    "pandas>=2.1",
+    "pyarrow>=14",
+    "numpy>=1.26",
+    "scikit-learn>=1.4",
+    "shap>=0.45",
+    "matplotlib>=3.8",
+    "python-pptx>=0.6.23",
+    "requests>=2.31",
+    "pyyaml>=6",
+    "joblib>=1.3",
+    "openpyxl>=3.1",
+    "pillow>=10",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

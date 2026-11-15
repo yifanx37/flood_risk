@@ -1,0 +1,9 @@
+data/
+models/
+outputs/
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+*.duckdb
+*.duckdb.wal

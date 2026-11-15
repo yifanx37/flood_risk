@@ -1,0 +1,92 @@
+# ---------------------------------------------------------------------------
+# Flood risk platform configuration. All paths are relative to the repo root.
+# ---------------------------------------------------------------------------
+paths:
+  raw_dir: data/raw
+  db_path: data/flood.duckdb
+  models_dir: models
+  outputs_dir: outputs
+
+# ---------------------------------------------------------------------------
+# Download (OpenFEMA API). One parquet file per dataset x state x year, so an
+# interrupted run resumes where it stopped.
+# ---------------------------------------------------------------------------
+download:
+  states: all            # "all" or a list, e.g. [NC, SC]
+  years: [2009, 2025]    # policies start in 2009; inclusive range
+  page_size: 10000       # API maximum per request
+  max_workers: 4         # parallel partitions; be polite to FEMA
+  timeout_s: 180
+  max_retries: 6
+
+# ---------------------------------------------------------------------------
+# Out-of-time design (calendar year of exposure / loss). Never overlap.
+# ---------------------------------------------------------------------------
+split:
+  train_years: [2010, 2019]
+  calib_years: [2020, 2021]   # PD calibration only
+  test_years:  [2022, 2025]   # final scoring and A/E
+
+features:
+  # Prior-claim / declaration history features (relativities). OFF by default.
+  # Their values change year by year within a place, so the forest can use
+  # them to recognise catastrophe years (place x year) instead of learning
+  # static risk. On real Delaware data they made predictions swing from 1.4 to
+  # 13.6 claims per 1k policy-years across years; without them predictions
+  # stayed near the long-run level. Turn on only to compare out-of-time A/E,
+  # and check outputs/feature_drift.csv.
+  use_history: false
+  history_lookback_years: 10  # prior-year tract claim rate, county declarations
+  # First calendar year with complete exposure. OpenFEMA policies start with
+  # terms written in 2009, so 2009 exposure is missing everything written in
+  # 2008. History features ignore years before this.
+  history_start_year: 2010
+  # Cell definition for the PD (frequency) model. Each row of model_cells is one
+  # tract x band combination x calendar year.
+  cell_geo: tract             # tract | county
+
+# ---------------------------------------------------------------------------
+# Batching: rows are assigned to batches by a hash of their key, so every batch
+# is a random slice of the data (never "all of Florida").
+# ---------------------------------------------------------------------------
+batching:
+  batch_rows: 500000          # target rows per batch pulled from DuckDB
+
+pd_model:
+  trees_per_batch: 10
+  min_trees: 200              # if there are few batches, cycle until reached
+  max_features: 0.5
+  min_samples_leaf: 50
+  max_depth: null
+  # Isotonic calibration on calib_years. Off by default: flood frequency is
+  # driven by catastrophe years, so calibrating to a short window imprints that
+  # window's cat level on every year (a quiet 2-year window drags PD down).
+  # Leaf means are already exposure-weighted claim rates, so the raw forest is
+  # level-unbiased in-sample. Turn on with a long calib window if you need it.
+  calibrate: false
+  calib_bins: 2000
+
+lgd_model:
+  trees_per_batch: 10
+  min_trees: 200
+  max_features: 0.5
+  min_samples_leaf: 25
+  max_depth: null
+
+seed: 42
+n_jobs: -1
+
+shap:
+  sample_rows: 5000
+
+ae:
+  split: test                 # which split the deck reports on (test | calib | train)
+  cuts:
+    - state
+    - zone_group
+    - occupancy_group
+    - construction_era
+    - coverage_band
+    - elev_diff_band
+    - pd_decile
+    - year
