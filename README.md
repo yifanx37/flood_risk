@@ -27,7 +27,7 @@ python -m flood.data.download                  # all states (config.yaml: states
 python -m flood.pipeline                  # ingest -> diagnostics -> train -> score -> explain -> ae -> deck
 ```
 
-The code is grouped into `flood.data` (download, ingest, database), `flood.modeling` (features, diagnostics, train, score, explain), and `flood.reporting` (A/E, charts, deck). To run a step individually, use `python -m flood.data.ingest`, `python -m flood.modeling.diagnostics`, `python -m flood.modeling.train`, `python -m flood.modeling.score`, `python -m flood.modeling.explain`, `python -m flood.reporting.ae`, or `python -m flood.reporting.deck`; each accepts `--config` and `--help`. Existing `python -m flood.<step>` commands and imports remain supported as compatibility aliases.
+The code is grouped into `flood.data` (download, ingest, database), `flood.modeling` (features, diagnostics, train, score, explain), and `flood.reporting` (A/E, charts, deck). To run a step individually, use `python -m flood.data.ingest`, `python -m flood.modeling.diagnostics`, `python -m flood.modeling.train`, `python -m flood.modeling.score`, `python -m flood.modeling.explain`, `python -m flood.reporting.ae`, or `python -m flood.reporting.deck`; each accepts `--config` and `--help`.
 
 The downloader is **resumable**. Each dataset × state × year is its own folder, and each 10,000-row page is its own file. If a run is interrupted, rerun the same command and finished pages and partitions are skipped. A partition is marked done (`_SUCCESS`) only when its row count matches what the API reports.
 

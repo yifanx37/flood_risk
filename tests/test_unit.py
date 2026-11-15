@@ -6,10 +6,10 @@ import pandas as pd
 import pytest
 import yaml
 
-from flood import features as F
 from flood.config import REPO_ROOT, load_config
-from flood.db import iter_batches
-from flood.download import CLAIM_FIELDS, POLICY_FIELDS
+from flood.data.db import iter_batches
+from flood.data.download import CLAIM_FIELDS, POLICY_FIELDS
+from flood.modeling import features as F
 
 POST_LOSS = ["paid", "damage", "flood_event", "cause_of_damage", "water", "premium"]
 

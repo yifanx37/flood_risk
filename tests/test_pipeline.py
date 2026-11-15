@@ -27,9 +27,19 @@ def built(synthetic_project):
 
 
 @pytest.mark.parametrize(
-    "module", ("download", "ingest", "diagnostics", "train", "score", "explain", "ae", "deck")
+    "module",
+    (
+        "data.download",
+        "data.ingest",
+        "modeling.diagnostics",
+        "modeling.train",
+        "modeling.score",
+        "modeling.explain",
+        "reporting.ae",
+        "reporting.deck",
+    ),
 )
-def test_legacy_module_entrypoints(module):
+def test_module_entrypoints(module):
     run(module, REPO_ROOT, "--help")
 
 
